@@ -19,6 +19,8 @@ typedef uint8_t u8;
 static bool init_opengl();
 static bool init_triangle(u32 *vao_buffer);
 static bool init_shaders(u32 *program);
+static bool validate_shader(u32 shader);
+static bool validate_program(u32 program);
 static bool run_process(GLFWwindow *window, u32 vao, u32 program);
 static bool read_file(const std::string &path, std::string *string_buffer);
 static bool init_window(u16 width, u16 height, std::string title, GLFWwindow **window);
@@ -120,7 +122,7 @@ static bool init_shaders(u32 *program) {
 		return false;
 
 	std::string frag_string;
-	if(!read_file("shaders/triangle.vert", &frag_string)
+	if(!read_file("shaders/triangle.frag", &frag_string)
 	|| frag_string.empty())
 		return false;
 
@@ -130,18 +132,48 @@ static bool init_shaders(u32 *program) {
 	u32 vertex = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertex, 1, &vertex_src, NULL);
 	glCompileShader(vertex);
+	validate_shader(vertex);
 
 	u32 frag = glCreateShader(GL_FRAGMENT_SHADER);
 	glShaderSource(frag, 1, &frag_src, NULL);
 	glCompileShader(frag);
+	validate_shader(frag);
 
 	*program = glCreateProgram();
 	glAttachShader(*program, vertex);
 	glAttachShader(*program, frag);
+
 	glLinkProgram(*program);
+	validate_program(*program);
 
 	glDeleteShader(vertex);
 	glDeleteShader(frag);
+
+	return true;
+}
+
+static bool validate_shader(u32 shader) {
+	i32 ok;
+	glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+	if(!ok) {
+		char log[512];
+		glGetShaderInfoLog(shader, sizeof(log), NULL, log);
+		std::cout << "Shader compile error:\n" << log << std::endl;
+		return false;
+	}
+
+	return true;
+}
+
+static bool validate_program(u32 program) {
+	i32 ok;
+	glGetProgramiv(program, GL_LINK_STATUS, &ok);
+	if(!ok) {
+		char log[512];
+		glGetProgramInfoLog(program, sizeof(log), NULL, log);
+		std::cout << "Shader link error:\n" << log << std::endl;
+		return false;
+	}
 
 	return true;
 }
