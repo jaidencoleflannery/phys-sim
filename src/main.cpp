@@ -24,6 +24,7 @@ static bool validate_program(u32 program);
 static bool run_process(GLFWwindow *window, u32 vao, u32 program);
 static bool read_file(const std::string &path, std::string *string_buffer);
 static bool init_window(u16 width, u16 height, std::string title, GLFWwindow **window);
+void process_input(GLFWwindow *window);
 
 int main(void) {
 	GLFWwindow *window = NULL;
@@ -61,10 +62,12 @@ static bool init_window(
 	*window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
 	if(!*window) {
 		std::cout << "Failure, could not initialize window object." << std::endl;
+		glfwTerminate();
+
 		return false;
 	}
 
-	glfwMakeContextCurrent(*window);	
+	glfwMakeContextCurrent(*window);
 
 	return true;
 }
@@ -78,15 +81,18 @@ static bool init_opengl() {
 
 static bool run_process(GLFWwindow *window, u32 vao, u32 program) {
 	while(!glfwWindowShouldClose(window)) {
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		process_input(window);
 
 		glUseProgram(program);
-		glBindVertexArray(vao);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
 
-		glfwSwapBuffers(window);
+		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT);
+	
+		glBindVertexArray(vao);
+		glDrawArrays(GL_TRIANGLES, 0, 3);	
+	
 		glfwPollEvents();
+		glfwSwapBuffers(window);
 	}
 
 	glfwTerminate();
@@ -96,9 +102,9 @@ static bool run_process(GLFWwindow *window, u32 vao, u32 program) {
 
 static bool init_triangle(u32 *vao_buffer) {
 	float vertices[] = {
-		+0.0f, +1.0f, +0.0f,
-		-1.0f, -1.0f, +0.0f,
-		+1.0f, -1.0f, +0.0f
+		+0.0f, +0.5f, +0.0f,
+		-0.5f, -0.5f, +0.0f,
+		+0.5f, -0.5f, +0.0f
 	};
 
 	glGenVertexArrays(1, vao_buffer);
@@ -107,7 +113,7 @@ static bool init_triangle(u32 *vao_buffer) {
 	u32 vbo;
 	glGenBuffers(1, &vbo);
 	glBindBuffer(GL_ARRAY_BUFFER, vbo);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, (3 * sizeof(float)), (void *)0);
 	glEnableVertexAttribArray(0);
@@ -193,5 +199,10 @@ static bool read_file(
 	*string_buffer = buffer.str();
 
 	return true;
+}
+
+void process_input(GLFWwindow *window) {
+	if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+		glfwSetWindowShouldClose(window, true);
 }
 
