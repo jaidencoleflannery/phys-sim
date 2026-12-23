@@ -1,0 +1,29 @@
+[
+  {
+    "file": "external/glad/src/glad.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-c",
+      "external/glad/src/glad.c",
+      "-Iexternal/glad/include",
+      "-o",
+      "glad.o"
+    ],
+    "directory": "/Users/owenmilgram/Documents/personal/projects/opengl",
+    "output": "glad.o"
+  },
+  {
+    "file": "src/main.cpp",
+    "arguments": [
+      "/usr/bin/clang++",
+      "src/main.cpp",
+      "-o",
+      "build/app",
+      "-Isrc",
+      "-Iexternal/glad/include",
+      "-I/opt/homebrew/opt/glfw/include"
+    ],
+    "directory": "/Users/owenmilgram/Documents/personal/projects/opengl",
+    "output": "build/app"
+  }
+]
