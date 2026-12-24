@@ -2,6 +2,7 @@
 #include <string>
 #include <glfw/glfw3.h>
 
+#include "core/logging.hpp"
 #include "types/numbers.hpp"
 #include "core/file.hpp"
 

@@ -16,7 +16,7 @@ static bool read_file(const std::string &path, std::string *string_buffer);
 static void process_input(GLFWwindow *window);
 
 int main(void) {
-	struct GLFWwindow window = NULL;
+	GLFWwindow *window = NULL;
 	if(!platform::window_init(800, 600, &window))
 		return EXIT_FAILURE;
 

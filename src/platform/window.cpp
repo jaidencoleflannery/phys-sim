@@ -8,13 +8,13 @@ namespace platform {
 
 	static bool create_window(u16 width, u16 height, std::string title, GLFWwindow **window);
 
-	bool window_init(u32 width, u32 height, GLFWwindow *window) {
+	bool window_init(u32 width, u32 height, GLFWwindow **window) {
 		if(window != NULL) {
 			std::cout << __PRETTY_FUNCTION__ << ": Failure, provided GLFW window object was not NULL." << std::endl;
 			return false;
 		}
 
-		if(!create_window(width, height, "OpenGL Window", &window))
+		if(!create_window(width, height, "OpenGL Window", window))
 			return false;
 
 		return true;
@@ -39,7 +39,7 @@ namespace platform {
 
 		*window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
 		if(!*window) {
-			std::cout << "Failure, could not create GLFW window object." << std::endl;
+			std::cout << __PRETTY_FUNCTION__ << "Failure, could not create GLFW window object." << std::endl;
 			glfwTerminate();
 			return false;
 		}
